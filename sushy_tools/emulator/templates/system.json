@@ -16,6 +16,16 @@
     "PowerState": {{ power_state|string|tojson }},
     {%- endif %}
     "Boot": {
+        {%- if feature_set == "full" %}
+        {#- Always empty: the emulator has no persistent boot options, and
+            PATCH of Boot only accepts BootSourceOverrideTarget,
+            BootSourceOverrideMode and HttpBootUri. Advertised anyway because
+            some clients read BootOrder alongside BootOptions. #}
+        "BootOrder": [],
+        "BootOptions": {
+            "@odata.id": {{ "/redfish/v1/Systems/%s/BootOptions"|format(identity)|tojson }}
+        },
+        {%- endif %}
         {%- if boot_source_target %}
         "BootSourceOverrideEnabled": "Continuous",
         "BootSourceOverrideTarget": {{ boot_source_target|string|tojson }},
