@@ -31,6 +31,7 @@ from sushy_tools.emulator.controllers import certificate_service as certctl
 from sushy_tools.emulator.controllers import update_service as usctl
 from sushy_tools.emulator.controllers import virtual_media as vmctl
 from sushy_tools.emulator import memoize
+from sushy_tools.emulator import query
 from sushy_tools.emulator.resources import accounts as accdriver
 from sushy_tools.emulator.resources import chassis as chsdriver
 from sushy_tools.emulator.resources import drives as drvdriver
@@ -139,6 +140,9 @@ class Application(flask.Flask):
         self.url_map.strict_slashes = False
         # Render errors (e.g. from drivers) as Redfish error responses
         self.register_error_handler(Exception, all_exception_handler)
+        # Apply Redfish query parameters, such as $expand
+        self.before_request(query.validate_request)
+        self.after_request(query.process_response)
         # This is needed for WSGI since it cannot process argv
         self.configure(config_file=os.environ.get('SUSHY_EMULATOR_CONFIG'))
 
@@ -274,7 +278,8 @@ app.register_blueprint(usctl.update_service)
 @app.route('/redfish/v1/')
 @api_utils.returns_json
 def root_resource():
-    return app.render_template('root.json')
+    return app.render_template(
+        'root.json', protocol_features=query.protocol_features())
 
 
 @app.route('/redfish/v1/Chassis')

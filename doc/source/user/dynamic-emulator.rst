@@ -1324,3 +1324,29 @@ Volume Collection:
         -H "Content-Type: application/json" \
         -X POST \
         http://localhost:8000/redfish/v1/Systems/da69abcc-dae0-4913-9a7b-d344043097c0/Storage/1/Volumes
+
+Query parameters
+----------------
+
+The emulator supports the ``$expand`` query parameter on every resource, as
+advertised in the ``ProtocolFeaturesSupported`` property of the ServiceRoot.
+It replaces hyperlinks by the resources they point to:
+
+* ``$expand=*`` expands all hyperlinks;
+* ``$expand=.`` expands the hyperlinks to subordinate resources outside the
+  ``Links`` property, e.g. the members of a collection;
+* ``$expand=~`` expands only the hyperlinks in the ``Links`` property.
+
+``($levels=N)`` can be appended to expand the expanded resources as well, up to
+3 levels deep. For example, this gets all Storage resources of a system in one
+request, the way sushy requests them:
+
+.. code-block:: bash
+
+    curl 'http://localhost:8000/redfish/v1/Systems/<uuid>/Storage?$expand=.($levels=1)'
+
+Hyperlinks to resources that cannot be read are left as they are. When
+authentication is enabled, this includes all resources if the request has no
+credentials, even on the ServiceRoot. Other query
+parameters (``$select``, ``$filter``, ``only`` and ``excerpt``) are not
+supported.

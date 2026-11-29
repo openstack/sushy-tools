@@ -59,13 +59,18 @@ class CommonTestCase(EmulatorTestCase):
         response = self.app.get('/redfish/v1/')
         self.assertEqual(200, response.status_code)
         self.assertEqual('RedvirtService', response.json['Id'])
+        self.assertEqual(
+            {'ExpandAll': True, 'NoLinks': True, 'Links': True,
+             'Levels': True, 'MaxLevels': 3},
+            response.json['ProtocolFeaturesSupported']['ExpandQuery'])
 
     def test_root_resource_only_vmedia(self):
         self.set_feature_set("vmedia")
         response = self.app.get('/redfish/v1/')
         self.assertEqual(200, response.status_code)
         self.assertEqual(
-            {'Id', 'Name', 'RedfishVersion', 'UUID', 'Systems', 'Managers'},
+            {'Id', 'Name', 'RedfishVersion', 'UUID', 'Systems', 'Managers',
+             'ProtocolFeaturesSupported'},
             {x for x in response.json if not x.startswith('@')})
 
     def test_root_resource_minimum(self):
@@ -73,7 +78,8 @@ class CommonTestCase(EmulatorTestCase):
         response = self.app.get('/redfish/v1/')
         self.assertEqual(200, response.status_code)
         self.assertEqual(
-            {'Id', 'Name', 'RedfishVersion', 'UUID', 'Systems'},
+            {'Id', 'Name', 'RedfishVersion', 'UUID', 'Systems',
+             'ProtocolFeaturesSupported'},
             {x for x in response.json if not x.startswith('@')})
 
 

@@ -1,0 +1,6 @@
+---
+features:
+  - |
+    Adds support for the ``$expand`` query parameter on all resources. sushy
+    and Ironic use it to fetch storage and sensor data in a single request
+    instead of one request per member.
